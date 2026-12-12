@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/crop_listing.dart';
+import '../models/equipment_listing.dart';
 import '../models/marketplace_order.dart';
 import 'marketplace_repository.dart';
 
@@ -9,6 +10,16 @@ class FirestoreMarketplaceRepository implements MarketplaceRepository {
       : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
+
+  @override
+  Stream<List<EquipmentListing>> watchEquipment() => _db
+      .collection('equipment_listings')
+      .where('status', isEqualTo: 'active')
+      .snapshots()
+      .map((snapshot) => snapshot.docs
+          .map((doc) => EquipmentListing.fromMap(doc.data()))
+          .whereType<EquipmentListing>()
+          .toList());
 
   @override
   Stream<List<CropListing>> watchActiveListings({String? search}) {

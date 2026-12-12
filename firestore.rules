@@ -21,6 +21,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Inventory and public business contacts are maintained by admins.
+    match /equipment_listings/{listingId} {
+      allow read: if signedIn()
+        && resource.data.status == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'farmer';
+      allow write: if false;
+    }
+
     match /crop_listings/{listingId} {
       allow read: if signedIn();
       allow create: if signedIn()
