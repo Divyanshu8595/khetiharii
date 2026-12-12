@@ -79,3 +79,36 @@ flutter test
 ## Security
 
 Review `firestore.rules` against your actual business requirements before production deployment. Never ship service-account credentials in the mobile app.
+
+## Equipment rental estimates
+
+Sign in as a farmer, tap **Rent equipment**, choose a listing and select
+the first and last rental dates. The estimate counts both dates at the
+displayed rate. Select the same date twice for one day. The picker covers
+today through one year ahead and accepts rentals of 1–30 calendar days.
+Copy the owner’s contact to confirm availability and costs directly.
+No reservation, inventory change, crop order or payment occurs.
+
+Deploy the updated Firestore rules before rollout. In a development project,
+use the Firebase console or Admin SDK to seed an `equipment_listings`
+document with these fields (replace the illustrative phone number with a
+business contact approved for publication to farmer accounts).
+
+| Field | Example | Requirements |
+|---|---|---|
+| name | Tractor | Nonblank string |
+| village | Rampur | Nonblank string |
+| status | active | Only active documents are readable |
+| dailyRupees | 900 | Integer from 1 to 1,000,000 |
+| contact | +919000000000 | String with +91 and ten digits starting with 6–9 |
+
+Keep private data outside these documents. Farmers can read every field
+of active documents. Malformed records are skipped by the app.
+Client writes are disabled. Set status to inactive to withdraw a listing.
+
+Run `dart tool/check_rentals.dart` for offline model checks and
+`flutter test` for the full suite. In the Firestore emulator, verify that
+a farmer can query active equipment, while an unrestricted query, inactive
+document reads, buyer and anonymous reads, and all client writes fail.
+Check that a three-day selection at ₹900/day shows ₹2700, cancelling does
+nothing, and selecting 31 days shows a validation message.

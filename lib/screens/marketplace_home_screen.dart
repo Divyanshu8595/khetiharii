@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/crop_listing.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_marketplace_repository.dart';
+import 'equipment_screen.dart';
 import 'my_orders_screen.dart';
 import 'create_listing_screen.dart';
 
@@ -96,6 +97,19 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
               const SizedBox(height: 4),
               const Text('Find fresh produce directly from farmers.'),
               const SizedBox(height: 12),
+              if (_role == 'farmer')
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EquipmentScreen(
+                        listings: _repository.watchEquipment(),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.agriculture),
+                  label: const Text('Rent equipment'),
+                ),
               TextField(controller: _search, decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Search crops (e.g. wheat, rice)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)))),
             ]),
           ),
